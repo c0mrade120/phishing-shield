@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Скачивание приостановлено — Фишинг-щит</title>
+<link rel="stylesheet" href="assets/ui.css">
+<style>
+  body { min-height: 100vh; background: var(--bg); }
+  .bar { height: 4px; background: var(--lv); }
+  .wrap { width: min(680px, 100% - 32px); margin: 0 auto; padding: 56px 0 40px; }
+  .brand { display: flex; align-items: center; gap: 7px; color: var(--muted); font-size: 13px; font-weight: 500; margin-bottom: 36px; }
+  .brand .ic { color: var(--accent); }
+  .alert { display: flex; gap: 18px; align-items: flex-start; }
+  .alert .big { flex: none; width: 56px; height: 56px; border-radius: 14px; display: grid; place-items: center; background: var(--lv-soft); color: var(--lv); }
+  h1 { margin: 2px 0 6px; font-size: 28px; line-height: 1.2; font-weight: 600; letter-spacing: -.02em; }
+  .lead { margin: 0; color: var(--ink-2); font-size: 15px; }
+  dl { margin: 28px 0 0; display: grid; grid-template-columns: 150px 1fr; gap: 10px 14px; padding: 14px; border: 1px solid var(--line);
+       background: var(--surface); border-radius: var(--radius); }
+  dt { color: var(--muted); font-size: 13px; }
+  dd { margin: 0; word-break: break-all; }
+  dd.mono { font-family: var(--mono); font-size: 13px; }
+  h2 { margin: 32px 0 10px; font-size: 13px; font-weight: 600; color: var(--muted); }
+  ul.reasons { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
+  ul.reasons li { display: flex; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--line); color: var(--ink); }
+  ul.reasons .ic { color: var(--lv); margin-top: 2px; }
+  .note { margin: 28px 0 0; padding: 12px 14px; border-radius: var(--radius); background: var(--sunken); color: var(--ink-2); font-size: 13.5px; display: flex; gap: 10px; }
+  .note .ic { color: var(--muted); margin-top: 2px; }
+  .actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 24px; align-items: center; }
+  .actions .btn { height: 40px; padding: 0 16px; font-size: 14px; }
+  #cancel { background: var(--ink); border-color: var(--ink); color: var(--bg); }
+  .small { font-size: 12.5px; color: var(--muted); margin: 10px 0 0; }
+</style>
+</head>
+<body class="lv-caution" id="body">
+<div class="bar"></div>
+<div class="wrap">
+  <div class="brand"><span data-icon="shield" data-size="16"></span>Фишинг-щит</div>
+  <div class="alert">
+    <div class="big"><span data-icon="download" data-size="28" data-stroke="1.8"></span></div>
+    <div>
+      <h1 id="title">Скачивание приостановлено</h1>
+      <p class="lead">Файл ещё не сохранён до конца. Сам файл Фишинг-щит не проверяет: решение принято по тому, откуда он и что это за файл.</p>
+    </div>
+  </div>
+  <dl>
+    <dt>Файл</dt><dd class="mono" id="name"></dd>
+    <dt>Что это</dt><dd id="kind"></dd>
+    <dt>Откуда скачивается</dt><dd class="mono" id="src"></dd>
+    <dt>Где вы нажали</dt><dd class="mono" id="ref"></dd>
+  </dl>
+  <h2>Почему</h2>
+  <ul class="reasons" id="why"></ul>
+  <div class="note"><span data-icon="info" data-size="16"></span><span>Под видом документов, обновлений браузера, «кодеков» и «проверок
+    антивируса» мошенники раздают программы, которые крадут пароли и данные карт. Запускайте файлы программ, только если сами ждали их от этого сайта.</span></div>
+  <div class="actions">
+    <button class="btn" id="cancel"><span data-icon="x" data-size="16"></span>Отменить скачивание</button>
+    <button class="btn quiet" id="resume"><span data-icon="download" data-size="16"></span>Скачать всё равно</button>
+  </div>
+  <p class="small" id="msg"></p>
+</div>
+<script src="assets/icons.js"></script>
+<script src="download.js"></script>
+</body>
+</html>

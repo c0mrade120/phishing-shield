@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Опасный сайт — Фишинг-щит</title>
+<link rel="stylesheet" href="assets/ui.css">
+<style>
+  body { min-height: 100vh; background: var(--bg); }
+  .bar { height: 4px; background: var(--danger); }
+  .wrap { width: min(680px, 100% - 32px); margin: 0 auto; padding: 56px 0 40px; }
+  .brand { display: flex; align-items: center; gap: 7px; color: var(--muted); font-size: 13px; font-weight: 500; margin-bottom: 36px; }
+  .brand .ic { color: var(--accent); }
+  .alert { display: flex; gap: 18px; align-items: flex-start; }
+  .alert .big { flex: none; width: 56px; height: 56px; border-radius: 14px; display: grid; place-items: center;
+                background: var(--danger-soft); color: var(--danger); }
+  h1 { margin: 2px 0 6px; font-size: 28px; line-height: 1.2; font-weight: 600; letter-spacing: -.02em; }
+  .lead { margin: 0; color: var(--ink-2); font-size: 15px; }
+  .src { display: inline-flex; align-items: center; gap: 6px; margin-top: 12px; font-size: 12.5px; font-weight: 500;
+         color: var(--danger); background: var(--danger-soft); padding: 4px 10px 4px 8px; border-radius: 999px; }
+  .addr { margin: 28px 0 0; padding: 12px 14px; border: 1px solid var(--line); background: var(--surface); border-radius: var(--radius);
+          font-family: var(--mono); font-size: 13.5px; word-break: break-all; }
+  .addr mark { background: color-mix(in srgb, var(--danger) calc(var(--a) * 100%), transparent); color: inherit;
+               border-radius: 3px; padding: 0 1px; }
+  h2 { margin: 32px 0 10px; font-size: 13px; font-weight: 600; color: var(--muted); }
+  ul.reasons { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
+  ul.reasons li { display: flex; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--line); color: var(--ink); }
+  ul.reasons .ic { color: var(--danger); margin-top: 2px; }
+  ul.checks li { align-items: flex-start; }
+  ul.checks b { display: block; font-weight: 500; }
+  ul.checks span.t { color: var(--muted); font-size: 13px; word-break: break-word; }
+  ul.checks .ok .ic { color: var(--safe); } ul.checks .warn .ic { color: var(--notice); }
+  ul.checks .bad .ic { color: var(--danger); } ul.checks .skip .ic { color: var(--off); }
+  .exs { margin: 0 0 14px; color: var(--ink-2); }
+  .part { padding: 12px 0; border-bottom: 1px solid var(--line); }
+  .part:first-of-type { border-top: 1px solid var(--line); }
+  .ptop { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+  .part code { font-family: var(--mono); font-size: 13.5px; font-weight: 500; color: var(--danger); word-break: break-all; }
+  .part .k { font-size: 12.5px; color: var(--muted); }
+  .part .pw { margin-left: auto; font-size: 12.5px; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .meter { height: 4px; border-radius: 2px; background: var(--sunken); margin: 8px 0 6px; overflow: hidden; }
+  .meter i { display: block; height: 100%; background: var(--danger); border-radius: 2px; }
+  .part ul { margin: 0; padding-left: 18px; font-size: 13.5px; color: var(--ink-2); }
+  .how { font-size: 12.5px; color: var(--muted); margin: 12px 0 0; }
+  .note { margin: 28px 0 0; padding: 12px 14px; border-radius: var(--radius); background: var(--sunken); color: var(--ink-2); font-size: 13.5px;
+          display: flex; gap: 10px; }
+  .note .ic { color: var(--muted); margin-top: 2px; }
+  .actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 24px; align-items: center; }
+  .actions .btn { height: 40px; padding: 0 16px; font-size: 14px; }
+  #back { background: var(--ink); border-color: var(--ink); color: var(--bg); }
+  #back:hover { filter: none; opacity: .9; }
+  .small { font-size: 12.5px; color: var(--muted); margin: 10px 0 0; }
+  footer { margin-top: 40px; padding-top: 14px; border-top: 1px solid var(--line); font-size: 12.5px; color: var(--muted); }
+</style>
+</head>
+<body>
+<div class="bar"></div>
+<div class="wrap">
+  <div class="brand"><span data-icon="shield" data-size="16"></span>Фишинг-щит</div>
+  <div class="alert">
+    <div class="big"><span data-icon="shield-x" data-size="28" data-stroke="1.8"></span></div>
+    <div>
+      <h1>Этот сайт, вероятно, фишинговый</h1>
+      <p class="lead">Загрузка страницы остановлена. Не вводите на ней логин, пароль и данные карты.</p>
+      <span class="src"><span data-icon="fingerprint" data-size="14"></span><span id="src">нейросеть по адресу</span></span>
+    </div>
+  </div>
+
+  <div class="addr" id="url"></div>
+
+  <h2>Почему</h2>
+  <ul class="reasons" id="why"></ul>
+
+  <section id="chSec" hidden>
+    <h2>Как проверяли</h2>
+    <p class="exs" id="ve"></p>
+    <ul class="reasons checks" id="checks"></ul>
+  </section>
+
+  <section id="exSec" hidden>
+    <h2>Что не понравилось нейросети в адресе</h2>
+    <div class="addr" id="exUrl" style="margin-top:0"></div>
+    <p class="exs" id="exSum" style="margin-top:12px"></p>
+    <div id="exParts"></div>
+    <p class="how">Нейросеть оценивает адрес несколько раз, каждый раз без одной части. Чем сильнее падает
+      уверенность, тем важнее была часть. Числа о словах взяты из обучающей выборки.</p>
+  </section>
+
+  <div class="note"><span data-icon="info" data-size="16"></span><span>Мошеннические сайты подделывают банки, Госуслуги,
+    почту и магазины, чтобы украсть логин, пароль или данные карты.</span></div>
+
+  <div class="actions">
+    <button class="btn" id="back"><span data-icon="arrow-left" data-size="16"></span>Уйти отсюда</button>
+    <button class="btn quiet" id="trust"><span data-icon="badge-check" data-size="16"></span><span id="trustText">Это ошибка, доверять сайту</span></button>
+    <button class="btn quiet" id="go"><span data-icon="external-link" data-size="16"></span>Открыть всё равно</button>
+  </div>
+  <p class="small" id="trustNote">«Это ошибка» запомнит сайт как доверенный и сохранит пример для дообучения модели.
+    Нажимайте, только если уверены в сайте.</p>
+  <footer id="foot"></footer>
+</div>
+<script src="assets/icons.js"></script>
+<script src="warning.js"></script>
+</body>
+</html>

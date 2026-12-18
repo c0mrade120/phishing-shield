@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Отчёт по странице — Фишинг-щит</title>
+<link rel="stylesheet" href="assets/ui.css">
+<style>
+  .wrap { width: min(900px, 100% - 32px); margin: 0 auto; padding: 32px 0 40px; }
+  .head { display: flex; align-items: center; gap: 10px; margin-bottom: 18px; }
+  .head .logo { color: var(--accent); }
+  h1 { margin: 0; font-size: 22px; font-weight: 600; letter-spacing: -.02em; }
+  .head .btn { margin-left: auto; }
+  .panel { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px 18px; margin-top: 14px; box-shadow: var(--shadow); }
+  h2 { margin: 0 0 12px; font-size: 13px; font-weight: 600; color: var(--ink-2); display: flex; align-items: center; gap: 7px; }
+  .verdict { display: flex; gap: 12px; align-items: center; }
+  .vicon { width: 38px; height: 38px; border-radius: 9px; display: grid; place-items: center; flex: none; background: var(--lv-soft); color: var(--lv); }
+  .vlvl { font-size: 17px; font-weight: 600; color: var(--lv); }
+  .vdom { font-family: var(--mono); font-size: 12px; color: var(--muted); word-break: break-all; }
+  .why { margin: 10px 0 0; color: var(--ink-2); }
+  .expl { margin: 6px 0 0; color: var(--muted); font-size: 12.5px; }
+  ul.list { list-style: none; margin: 0; padding: 0; }
+  ul.list li { display: grid; grid-template-columns: 18px 1fr; gap: 9px; padding: 8px 0; border-top: 1px solid var(--line); }
+  ul.list li:first-child { border-top: 0; }
+  ul.list b { font-weight: 500; font-size: 13px; display: block; }
+  ul.list span.t { color: var(--muted); font-size: 12.5px; word-break: break-word; }
+  .ci.ok { color: var(--safe); } .ci.warn { color: var(--notice); } .ci.bad { color: var(--danger); } .ci.skip { color: var(--off); }
+  .facts { display: grid; grid-template-columns: 170px 1fr; gap: 8px 12px; margin: 0; font-size: 13px; }
+  .facts dt { color: var(--muted); } .facts dd { margin: 0; word-break: break-word; }
+  .mono { font-family: var(--mono); font-size: 12.5px; word-break: break-all; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th { text-align: left; font-size: 12px; font-weight: 500; color: var(--muted); padding: 6px 8px; border-bottom: 1px solid var(--line); }
+  td { padding: 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  .pill { display: inline-flex; align-items: center; gap: 5px; padding: 2px 8px 2px 6px; border-radius: 999px; font-size: 12px; font-weight: 500;
+          white-space: nowrap; background: var(--lv-soft); color: var(--lv); }
+  .muted { color: var(--muted); font-size: 12.5px; }
+  .foot { font-size: 12px; color: var(--muted); margin: 14px 0 0; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="head"><span class="logo" data-icon="shield" data-size="22"></span><h1>Отчёт по странице</h1>
+    <button class="btn" id="save"><span data-icon="download" data-size="15"></span>Сохранить</button></div>
+  <section class="panel lv-off" id="sum">
+    <div class="verdict"><div class="vicon" id="vi"></div><div><div class="vlvl" id="vl">Загружаю…</div><div class="vdom" id="vd"></div></div></div>
+    <p class="why" id="vw"></p>
+    <p class="expl" id="ve"></p>
+  </section>
+  <section class="panel"><h2><span data-icon="list-checks" data-size="15"></span>Все проверки</h2><ul class="list" id="checks"></ul></section>
+  <section class="panel" id="formBox" hidden><h2><span data-icon="lock" data-size="15"></span>Форма ввода</h2><dl class="facts" id="form"></dl></section>
+  <section class="panel" id="oauthBox" hidden><h2><span data-icon="badge-check" data-size="15"></span>Права приложения</h2><div id="oauth"></div></section>
+  <section class="panel" id="chainBox" hidden><h2><span data-icon="link" data-size="15"></span>Как вы сюда попали</h2><div id="chain"></div></section>
+  <section class="panel"><h2><span data-icon="external-link" data-size="15"></span>Ссылки на другие сайты</h2>
+    <p class="muted" id="linksNote">Проверяю…</p>
+    <table id="linksT" hidden><thead><tr><th>Сайт</th><th>Уровень</th><th>Почему</th></tr></thead><tbody id="links"></tbody></table></section>
+  <section class="panel" id="dlBox" hidden><h2><span data-icon="download" data-size="15"></span>Скачивания с этого сайта</h2><ul class="list" id="dls"></ul></section>
+  <p class="foot" id="foot"></p>
+</div>
+<script src="assets/icons.js"></script>
+<script src="report.js"></script>
+</body>
+</html>

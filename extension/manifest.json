@@ -1,0 +1,49 @@
+{
+  "manifest_version": 3,
+  "name": "Фишинг-щит",
+  "version": "1.18.1",
+  "description": "Проверяет сайты, ссылки и письма (Gmail, Mail.ru) нейросетями на вашем компьютере, по спискам OpenPhish/PhishTank, признакам страницы и возрасту домена (курсовая работа).",
+  "icons": { "16": "icons/icon16.png", "32": "icons/icon32.png", "48": "icons/icon48.png", "128": "icons/icon128.png" },
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "Фишинг-щит",
+    "default_icon": { "16": "icons/icon16.png", "32": "icons/icon32.png" }
+  },
+  "background": { "service_worker": "background.js" },
+  "permissions": ["tabs", "storage", "unlimitedStorage", "webNavigation", "downloads", "contextMenus", "declarativeNetRequest"],
+  "host_permissions": ["http://127.0.0.1:8765/*", "<all_urls>"],
+  "web_accessible_resources": [
+    { "resources": ["assets/fonts/*.woff2"], "matches": ["http://*/*", "https://*/*"] }
+  ],
+  "content_scripts": [
+    {
+      "matches": ["http://*/*", "https://*/*"],
+      "exclude_matches": ["https://mail.google.com/*", "https://e.mail.ru/*", "https://octavius.mail.ru/*"],
+      "js": ["inject.js"],
+      "run_at": "document_start",
+      "world": "MAIN"
+    },
+    {
+      "matches": ["http://*/*", "https://*/*"],
+      "exclude_matches": ["https://mail.google.com/*", "https://e.mail.ru/*", "https://octavius.mail.ru/*"],
+      "js": ["assets/icons.js", "banner.js", "pageinfo.js", "forms.js", "content.js", "guard.js", "hover.js", "ads.js"],
+      "run_at": "document_idle"
+    },
+    {
+      "matches": ["https://mail.google.com/*"],
+      "js": ["gmail_main.js"],
+      "run_at": "document_idle",
+      "world": "MAIN"
+    },
+    {
+      "matches": ["https://mail.google.com/*"],
+      "js": ["assets/icons.js", "banner.js", "mail_common.js", "gmail.js", "hover.js"],
+      "run_at": "document_idle"
+    },
+    {
+      "matches": ["https://e.mail.ru/*", "https://octavius.mail.ru/*"],
+      "js": ["assets/icons.js", "banner.js", "mail_common.js", "mailru.js", "hover.js"],
+      "run_at": "document_idle"
+    }
+  ]
+}

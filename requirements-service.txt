@@ -1,0 +1,15 @@
+# Библиотеки для работы сервиса (PyTorch устанавливается отдельно)
+transformers==5.22.2
+tokenizers==0.23.3
+safetensors==0.8.0
+sentencepiece==0.2.3
+protobuf==7.36.2
+onnxruntime==1.31.1
+tldextract==5.4.0
+numpy==2.5.4
+pandas==3.1.1
+requests==2.34.2
+keyring==25.7.0
+google-auth==2.62.2
+google-auth-oauthlib==1.5.0
+opencv-python-headless==5.1.0.95

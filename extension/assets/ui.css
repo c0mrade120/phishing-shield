@@ -1,0 +1,70 @@
+/* Общий стиль страниц расширения: окно, страница блокировки, журнал. Одна тёмная тема.
+   Шрифт один: Onest (лицензия SIL OFL 1.1), лежит в assets/fonts. */
+@font-face { font-family: "Onest"; font-weight: 400; font-display: swap; src: url(fonts/onest-cyrillic-400-normal.woff2) format("woff2"); unicode-range: U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
+@font-face { font-family: "Onest"; font-weight: 400; font-display: swap; src: url(fonts/onest-latin-400-normal.woff2) format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "Onest"; font-weight: 500; font-display: swap; src: url(fonts/onest-cyrillic-500-normal.woff2) format("woff2"); unicode-range: U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
+@font-face { font-family: "Onest"; font-weight: 500; font-display: swap; src: url(fonts/onest-latin-500-normal.woff2) format("woff2"); unicode-range: U+0000-00FF, U+2000-206F, U+20AC, U+2122, U+2212; }
+@font-face { font-family: "Onest"; font-weight: 600; font-display: swap; src: url(fonts/onest-cyrillic-600-normal.woff2) format("woff2"); unicode-range: U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
+@font-face { font-family: "Onest"; font-weight: 600; font-display: swap; src: url(fonts/onest-latin-600-normal.woff2) format("woff2"); unicode-range: U+0000-00FF, U+2000-206F, U+20AC, U+2122, U+2212; }
+@font-face { font-family: "Onest"; font-weight: 700; font-display: swap; src: url(fonts/onest-cyrillic-700-normal.woff2) format("woff2"); unicode-range: U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
+@font-face { font-family: "Onest"; font-weight: 700; font-display: swap; src: url(fonts/onest-latin-700-normal.woff2) format("woff2"); unicode-range: U+0000-00FF, U+2000-206F, U+20AC, U+2122, U+2212; }
+
+:root {
+  color-scheme: dark;
+  --font: "Onest", "Segoe UI", system-ui, sans-serif;
+  --mono: var(--font);   /* адреса тем же шрифтом: в расширении один шрифт */
+  /* единственная тема: тёмная */
+  --bg: #161716; --surface: #1e1f1e; --sunken: #262725; --line: #2f302e; --line-strong: #3d3e3b;
+  --ink: #ecebe6; --ink-2: #c3c2bc; --muted: #8f8e88;
+  --accent: #7cc4ad; --accent-ink: #0f1d18; --accent-soft: #1f3530;
+  --safe: #63c58f; --safe-soft: #1c3226;
+  --notice: #e2b04f; --notice-soft: #362c17;
+  --caution: #f08a4b; --caution-soft: #3a2518;
+  --danger: #f06b7d; --danger-soft: #3b1d22;
+  --off: #8f8e88; --off-soft: #2a2b29;
+  --radius: 10px; --radius-sm: 7px;
+  --shadow: none;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { -webkit-font-smoothing: antialiased; }
+body { margin: 0; font: 400 14px/1.5 var(--font); color: var(--ink); background: var(--bg); font-feature-settings: "tnum" 0; }
+button, input, select { font: inherit; color: inherit; }
+.num { font-variant-numeric: tabular-nums; }
+.mono { font-family: var(--mono); font-size: .93em; }
+.ic { display: block; flex: none; }
+
+/* уровни: задают цвет через --lv и --lv-soft */
+.lv-safe { --lv: var(--safe); --lv-soft: var(--safe-soft); }
+.lv-notice, .lv-spam { --lv: var(--notice); --lv-soft: var(--notice-soft); }
+.lv-caution { --lv: var(--caution); --lv-soft: var(--caution-soft); }
+.lv-danger { --lv: var(--danger); --lv-soft: var(--danger-soft); }
+.lv-off { --lv: var(--off); --lv-soft: var(--off-soft); }
+
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 7px; height: 34px; padding: 0 13px;
+       border-radius: var(--radius-sm); border: 1px solid var(--line-strong); background: var(--surface);
+       font-weight: 500; font-size: 13px; cursor: pointer; transition: background .12s, border-color .12s; white-space: nowrap; }
+.btn:hover { background: var(--sunken); }
+.btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.btn:disabled { opacity: .55; cursor: default; }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.btn.primary:hover { filter: brightness(1.08); }
+.btn.quiet { border-color: transparent; background: transparent; color: var(--ink-2); }
+.btn.quiet:hover { background: var(--sunken); color: var(--ink); }
+.btn.icon { width: 34px; padding: 0; }
+.btn .ic { opacity: .9; }
+.btn.busy .ic { animation: pg-spin .8s linear infinite; }
+@keyframes pg-spin { to { transform: rotate(360deg); } }
+
+.label { font-size: 12px; font-weight: 500; color: var(--muted); letter-spacing: .01em; }
+
+/* переключатель */
+.sw { position: relative; flex: none; width: 34px; height: 20px; }
+.sw input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+.sw span { position: absolute; inset: 0; border-radius: 999px; background: var(--line-strong); transition: background .15s; pointer-events: none; }
+.sw span::after { content: ""; position: absolute; left: 3px; top: 3px; width: 14px; height: 14px; border-radius: 50%;
+                  background: #fff; transition: transform .15s; box-shadow: 0 1px 2px rgba(0,0,0,.25); }
+.sw input:checked + span { background: #1fbf6a; }   /* версия 1.8.1: спокойный зелёный */
+.sw input:checked + span::after { background: #000; }
+.sw input:checked + span::after { transform: translateX(14px); }
+.sw input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 2px; }

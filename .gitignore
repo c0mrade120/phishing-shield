@@ -1,0 +1,16 @@
+__pycache__/
+*.py[cod]
+.venv/
+.env*
+.ipynb_checkpoints/
+private/
+data/
+models/
+logs/
+results/
+*.pt
+*.onnx
+*.safetensors
+*token*.json
+google_client.json
+.DS_Store

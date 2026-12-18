@@ -1,0 +1,178 @@
+﻿<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Фишинг-щит</title>
+<link rel="stylesheet" href="assets/ui.css">
+<style>
+  body { width: 372px; background: var(--bg); }
+  .top { display: flex; align-items: center; gap: 9px; padding: 12px 14px 10px; }
+  .top .logo { color: var(--accent); }
+  .top b { font-weight: 600; font-size: 14.5px; letter-spacing: -.01em; }
+  .srv { margin-left: auto; display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); }
+  .srv i { width: 7px; height: 7px; border-radius: 50%; background: var(--off); }
+  .srv.on i { background: var(--safe); box-shadow: 0 0 0 3px var(--safe-soft); }
+  .srv.off i { background: var(--danger); box-shadow: 0 0 0 3px var(--danger-soft); }
+  main { padding: 0 10px 10px; display: flex; flex-direction: column; gap: 8px; }
+  .panel { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); }
+
+  /* вердикт */
+  .verdict { padding: 14px 14px 12px; }
+  .vhead { display: flex; align-items: center; gap: 11px; }
+  .vicon { width: 38px; height: 38px; border-radius: 9px; display: grid; place-items: center; flex: none;
+           background: var(--lv-soft); color: var(--lv); }
+  .vlvl { font-size: 17px; font-weight: 600; letter-spacing: -.015em; color: var(--lv); line-height: 1.2; }
+  .vdom { font-family: var(--mono); font-size: 12px; color: var(--muted); word-break: break-all; }
+  .vwhy { margin: 10px 0 0; color: var(--ink-2); font-size: 13px; word-break: break-word; }
+  .marks { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 12px; }
+  .marks .btn { height: 30px; font-size: 12.5px; padding: 0 10px; }
+
+  /* как проверяли */
+  details { border-top: 1px solid var(--line); }
+  summary { list-style: none; display: flex; align-items: center; gap: 8px; padding: 9px 14px; cursor: pointer;
+            font-size: 12.5px; color: var(--ink-2); font-weight: 500; }
+  summary::-webkit-details-marker { display: none; }
+  summary .chev { margin-left: auto; color: var(--muted); transition: transform .15s; }
+  details[open] summary .chev { transform: rotate(90deg); }
+  .checks { list-style: none; margin: 0; padding: 0 14px 12px; display: flex; flex-direction: column; gap: 9px; }
+  .checks li { display: grid; grid-template-columns: 18px 1fr; gap: 9px; }
+  .checks .ci { margin-top: 1px; }
+  .ci.ok { color: var(--safe); } .ci.warn { color: var(--notice); } .ci.bad { color: var(--danger); } .ci.skip { color: var(--off); }
+  .checks b { font-weight: 500; font-size: 13px; display: block; }
+  .checks span { color: var(--muted); font-size: 12px; word-break: break-word; }
+
+  /* письмо */
+  .mail { padding: 11px 14px; display: flex; gap: 10px; }
+  .mail .vicon { width: 30px; height: 30px; border-radius: 7px; }
+  .mail b { font-weight: 500; font-size: 13px; color: var(--lv); }
+  .mail p { margin: 2px 0 0; font-size: 12px; color: var(--muted); word-break: break-word; }
+
+  /* сегодня и списки */
+  .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .stat { padding: 10px 12px 11px; }
+  .stat .label { display: flex; align-items: center; gap: 6px; }
+  .nums { display: flex; gap: 14px; margin-top: 6px; }
+  .nums div { display: flex; flex-direction: column; }
+  .nums b { font-size: 17px; font-weight: 600; font-variant-numeric: tabular-nums; letter-spacing: -.01em; line-height: 1.25; }
+  .nums small { font-size: 11px; color: var(--muted); }
+  .nums .w b { color: var(--caution); } .nums .d b { color: var(--danger); }
+  .stat .foot { display: flex; align-items: center; justify-content: space-between; margin-top: 8px; gap: 6px; }
+  .stat .foot .btn { height: 28px; font-size: 12px; padding: 0 9px; }
+  .sub { font-size: 11px; color: var(--muted); }
+  .err { color: var(--danger); }
+
+  /* настройки */
+  .settings { padding: 4px 14px; }
+  .settings label { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 0;
+                    font-size: 13px; cursor: pointer; }
+  .settings label + label { border-top: 1px solid var(--line); }
+  .bottom { display: flex; align-items: center; justify-content: space-between; padding: 2px 4px 0; color: var(--muted); font-size: 11.5px; }
+  .bottom .model { display: flex; align-items: center; gap: 6px; }
+</style>
+</head>
+<body>
+<div class="top">
+  <span class="logo" data-icon="shield" data-size="20"></span>
+  <b>Фишинг-щит</b>
+  <span class="srv" id="srvBox"><i></i><span id="srv">сервис…</span></span>
+</div>
+<main>
+  <section class="panel lv-off" id="site">
+    <div class="verdict">
+      <div class="vhead">
+        <div class="vicon"></div>
+        <div>
+          <div class="vlvl">Проверяю…</div>
+          <div class="vdom"></div>
+        </div>
+      </div>
+      <p class="vwhy"></p>
+      <div class="marks" id="marks" hidden>
+        <button class="btn" id="markSafe"><span data-icon="badge-check" data-size="15"></span>Это ошибка</button>
+        <button class="btn" id="markPhish"><span data-icon="flag" data-size="15"></span>Это фишинг</button>
+        <button class="btn" id="markReset"><span data-icon="rotate-ccw" data-size="15"></span>Убрать мою отметку</button>
+        <button class="btn quiet icon" id="recheck" title="Проверить снова" style="margin-left:auto"><span data-icon="refresh-cw" data-size="15"></span></button>
+      </div>
+      <div class="marks">
+        <button class="btn" id="openReport"><span data-icon="scroll-text" data-size="15"></span>Отчёт по странице</button>
+        <button class="btn" id="openAnalyze"><span data-icon="link" data-size="15"></span>Проверить ссылку</button>
+      </div>
+    </div>
+    <details id="checksCard" hidden>
+      <summary><span data-icon="list-checks" data-size="15"></span>Как проверяли<span class="chev" data-icon="chevron-right" data-size="14"></span></summary>
+      <ul class="checks" id="checks"></ul>
+    </details>
+  </section>
+
+  <section class="panel mail lv-off" id="mail" hidden>
+    <div class="vicon"><span data-icon="mail" data-size="16"></span></div>
+    <div><b class="lvl"></b><p class="why"></p></div>
+  </section>
+
+  <div class="row2">
+    <section class="panel stat">
+      <div class="label"><span data-icon="scroll-text" data-size="13"></span>Сегодня</div>
+      <div class="nums">
+        <div><b id="jChecked">0</b><small>проверок</small></div>
+        <div class="w"><b id="jWarned">0</b><small>предупр.</small></div>
+        <div class="d"><b id="jBlocked">0</b><small>блок.</small></div>
+      </div>
+      <div class="foot">
+        <button class="btn" id="openJournal"><span data-icon="layout-list" data-size="14"></span>Журнал</button>
+      </div>
+    </section>
+    <section class="panel stat">
+      <div class="label"><span data-icon="database" data-size="13"></span>Списки фишинга</div>
+      <div class="nums">
+        <div><b id="fOp">—</b><small>OpenPhish</small></div>
+        <div><b id="fPt">—</b><small>PhishTank</small></div>
+      </div>
+      <div class="foot">
+        <button class="btn" id="updFeeds"><span data-icon="download" data-size="14"></span>Обновить</button>
+      </div>
+    </section>
+  </div>
+  <div class="sub" id="feedNote" style="padding:0 4px">Списки скачиваются только по кнопке «Обновить»</div>
+
+  <section class="panel stat" id="mailWatch">
+    <div class="label"><span data-icon="mail" data-size="13"></span>Почта</div>
+    <div class="sub" id="mailSum">почтовый сторож не подключён</div>
+    <div class="foot">
+      <button class="btn" id="openMail"><span data-icon="settings" data-size="14"></span>Почта</button>
+    </div>
+  </section>
+
+  <section class="panel stat" id="fbBox">
+    <div class="label"><span data-icon="refresh-cw" data-size="13"></span>Дообучение на ваших отметках</div>
+    <div class="nums">
+      <div><b id="fbSafe">—</b><small>«Это ошибка»</small></div>
+      <div class="d"><b id="fbPhish">—</b><small>«Это фишинг»</small></div>
+    </div>
+    <div class="sub" id="fbNote">…</div>
+    <div class="foot">
+      <button class="btn" id="fbStart"><span data-icon="refresh-cw" data-size="14"></span>Дообучить</button>
+      <button class="btn" id="fbApply" hidden><span data-icon="check" data-size="14"></span>Поставить</button>
+      <button class="btn" id="fbBack" hidden><span data-icon="rotate-ccw" data-size="14"></span>Вернуть прежнюю</button>
+    </div>
+  </section>
+
+  <section class="panel settings">
+    <label>Проверять сайты и письма <span class="sw"><input type="checkbox" id="enabled"><span></span></span></label>
+    <label>Блокировать опасные сайты <span class="sw"><input type="checkbox" id="block"><span></span></span></label>
+    <label>Письма в Gmail и Mail.ru <span class="sw"><input type="checkbox" id="gmail"><span></span></span></label>
+    <label>Подсказка при наведении на ссылку <span class="sw"><input type="checkbox" id="hover"><span></span></span></label>
+    <label title="Своя нейросеть по адресам рамок, картинок и скриптов (обучена по EasyList и RuAdList)">Убирать рекламу <span class="sw"><input type="checkbox" id="ads"><span></span></span></label>
+    <label title="Дата регистрации домена (RDAP/WHOIS, уходит только имя домена) — только для адресов, где уже есть признак риска">Возраст домена <span class="sw"><input type="checkbox" id="ageCheck"><span></span></span></label>
+    <label>Вести журнал <span class="sw"><input type="checkbox" id="journal"><span></span></span></label>
+    <label title="Решают только нейросети: без списков OpenPhish/PhishTank, белого списка и правил">Только нейросеть <span class="sw"><input type="checkbox" id="nnOnly"><span></span></span></label>
+  </section>
+
+  <div class="bottom">
+    <span></span>
+    <span>версия <span id="ver"></span></span>
+  </div>
+</main>
+<script src="assets/icons.js"></script>
+<script src="popup.js"></script>
+</body>
+</html>

@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Проверка ссылки — Фишинг-щит</title>
+<link rel="stylesheet" href="assets/ui.css">
+<style>
+  .wrap { width: min(860px, 100% - 32px); margin: 0 auto; padding: 32px 0 40px; }
+  .head { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+  .head .logo { color: var(--accent); }
+  h1 { margin: 0; font-size: 22px; font-weight: 600; letter-spacing: -.02em; }
+  .lead { margin: 0 0 20px; color: var(--muted); font-size: 13px; }
+  form { display: flex; gap: 8px; }
+  form input { flex: 1; height: 38px; padding: 0 12px; border-radius: var(--radius-sm); border: 1px solid var(--line-strong);
+               background: var(--surface); font-family: var(--mono); font-size: 13px; min-width: 0; }
+  form input:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+  form .btn { height: 38px; }
+  .panel { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px 18px; margin-top: 14px; box-shadow: var(--shadow); }
+  h2 { margin: 0 0 12px; font-size: 13px; font-weight: 600; color: var(--ink-2); display: flex; align-items: center; gap: 7px; }
+  .verdict { display: flex; gap: 12px; align-items: center; }
+  .vicon { width: 38px; height: 38px; border-radius: 9px; display: grid; place-items: center; flex: none; background: var(--lv-soft); color: var(--lv); }
+  .vlvl { font-size: 17px; font-weight: 600; color: var(--lv); }
+  .vdom { font-family: var(--mono); font-size: 12px; color: var(--muted); word-break: break-all; }
+  .why { margin: 10px 0 0; color: var(--ink-2); }
+  .facts { display: grid; grid-template-columns: 150px 1fr; gap: 8px 12px; margin: 14px 0 0; font-size: 13px; }
+  .facts dt { color: var(--muted); } .facts dd { margin: 0; word-break: break-all; }
+  ol.steps { list-style: none; margin: 0; padding: 0; counter-reset: s; }
+  ol.steps li { display: grid; grid-template-columns: 26px 1fr auto; gap: 10px; padding: 10px 0; border-top: 1px solid var(--line); counter-increment: s; }
+  ol.steps li::before { content: counter(s); color: var(--muted); font-variant-numeric: tabular-nums; font-size: 12px; padding-top: 2px; }
+  .u { font-family: var(--mono); font-size: 12.5px; word-break: break-all; }
+  .how { font-size: 12px; color: var(--muted); margin-top: 3px; }
+  .sw2 { font-size: 12px; color: var(--ink-2); margin-top: 3px; }
+  .pill { display: inline-flex; align-items: center; gap: 5px; padding: 2px 8px 2px 6px; border-radius: 999px; font-size: 12px; font-weight: 500;
+          white-space: nowrap; background: var(--lv-soft); color: var(--lv); height: fit-content; }
+  ul.notes { margin: 12px 0 0; padding-left: 18px; color: var(--ink-2); }
+  .foot { font-size: 12px; color: var(--muted); margin: 14px 0 0; }
+  .err { color: var(--danger); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="head"><span class="logo" data-icon="shield" data-size="22"></span><h1>Проверка ссылки, не открывая её</h1></div>
+  <p class="lead">Вставьте ссылку из письма или сообщения. Браузер на неё не переходит: локальный сервис сам пройдёт по цепочке
+    перенаправлений (без выполнения скриптов) и проверит каждый шаг.</p>
+  <form id="f"><input id="u" placeholder="https://…" autocomplete="off" spellcheck="false">
+    <button class="btn primary" id="go"><span data-icon="search" data-size="15"></span>Проверить</button></form>
+  <p class="foot err" id="err" hidden></p>
+  <section class="panel lv-off" id="res" hidden>
+    <div class="verdict"><div class="vicon" id="vi"></div><div><div class="vlvl" id="vl"></div><div class="vdom" id="vd"></div></div></div>
+    <p class="why" id="vw"></p>
+    <dl class="facts">
+      <dt>Конечный адрес</dt><dd class="u" id="fin"></dd>
+      <dt>Что там</dt><dd id="kind"></dd>
+      <dt>Перенаправлений</dt><dd id="hops"></dd>
+    </dl>
+    <ul class="notes" id="notes"></ul>
+  </section>
+  <section class="panel" id="stepsBox" hidden>
+    <h2><span data-icon="list-checks" data-size="15"></span>Вердикт по шагам</h2>
+    <ol class="steps" id="steps"></ol>
+  </section>
+  <p class="foot" id="foot"></p>
+</div>
+<script src="assets/icons.js"></script>
+<script src="analyze.js"></script>
+</body>
+</html>

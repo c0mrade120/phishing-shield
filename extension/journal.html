@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Журнал — Фишинг-щит</title>
+<link rel="stylesheet" href="assets/ui.css">
+<style>
+  .wrap { width: min(1040px, 100% - 32px); margin: 0 auto; padding: 32px 0 40px; }
+  .head { display: flex; align-items: center; gap: 10px; margin-bottom: 24px; }
+  .head .logo { color: var(--accent); }
+  h1 { margin: 0; font-size: 22px; font-weight: 600; letter-spacing: -.02em; }
+  .head .sub { margin-left: auto; display: flex; align-items: center; gap: 6px; color: var(--muted); font-size: 12.5px; }
+  .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 1px; background: var(--line);
+           border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
+  .tile { background: var(--surface); padding: 14px 16px; }
+  .tile .label { display: flex; align-items: center; gap: 6px; }
+  .tile .n { margin-top: 6px; font-size: 26px; font-weight: 600; letter-spacing: -.02em; font-variant-numeric: tabular-nums; line-height: 1.1; }
+  .panel { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px 18px; margin-top: 14px; box-shadow: var(--shadow); }
+  h2 { margin: 0 0 14px; font-size: 13px; font-weight: 600; color: var(--ink-2); display: flex; align-items: center; gap: 7px; }
+  .bars { display: flex; align-items: flex-end; gap: 6px; height: 110px; padding-bottom: 20px; border-bottom: 1px solid var(--line); }
+  .bar { flex: 1; display: flex; flex-direction: column; justify-content: flex-end; height: 100%; min-width: 0; position: relative; }
+  .bar i { display: block; }
+  .bar .w { background: var(--caution); opacity: .85; } .bar .b { background: var(--danger); }
+  .bar i:first-of-type { border-radius: 3px 3px 0 0; }
+  .bar span { position: absolute; bottom: -20px; left: 50%; transform: translateX(-50%); font-size: 10.5px; color: var(--muted);
+              white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .legend { margin-top: 12px; font-size: 12px; color: var(--muted); display: flex; gap: 16px; flex-wrap: wrap; }
+  .legend i { display: inline-block; width: 8px; height: 8px; border-radius: 2px; margin-right: 6px; }
+  .tools { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 12px; }
+  .search { flex: 1; min-width: 200px; position: relative; }
+  .search .ic { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); color: var(--muted); pointer-events: none; }
+  .tools input, .tools select { height: 34px; padding: 0 10px; border-radius: var(--radius-sm); border: 1px solid var(--line-strong);
+                                background: var(--surface); }
+  .tools input { width: 100%; padding-left: 32px; }
+  .tools input:focus-visible, .tools select:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+  .scroll { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th { text-align: left; font-size: 12px; font-weight: 500; color: var(--muted); padding: 8px 10px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+  td { padding: 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  tr:hover td { background: var(--bg); }
+  td.time { white-space: nowrap; color: var(--muted); font-variant-numeric: tabular-nums; }
+  td.what { word-break: break-all; min-width: 220px; }
+  td.what small { display: block; color: var(--muted); font-family: var(--mono); font-size: 11.5px; margin-top: 2px; }
+  .pill { display: inline-flex; align-items: center; gap: 5px; padding: 2px 8px 2px 6px; border-radius: 999px; font-size: 12px; font-weight: 500;
+          white-space: nowrap; background: var(--lv-soft); color: var(--lv); }
+  .act { font-size: 12px; color: var(--muted); white-space: nowrap; }
+  .empty { text-align: center; color: var(--muted); padding: 32px 0; }
+  .empty .ic { margin: 0 auto 8px; color: var(--line-strong); }
+  .foot { font-size: 12px; color: var(--muted); margin: 12px 0 0; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="head">
+    <span class="logo" data-icon="shield" data-size="22"></span>
+    <h1>Журнал</h1>
+    <span class="sub"><span data-icon="lock" data-size="13"></span>хранится только в этом браузере</span>
+  </div>
+
+  <div class="tiles">
+    <div class="tile"><div class="label"><span data-icon="globe" data-size="13"></span>Сайтов за 7 дней</div><div class="n" id="tSites">0</div></div>
+    <div class="tile"><div class="label"><span data-icon="mail" data-size="13"></span>Писем</div><div class="n" id="tEmails">0</div></div>
+    <div class="tile"><div class="label"><span data-icon="mouse-pointer-click" data-size="13"></span>Ссылок по наведению</div><div class="n" id="tLinks">0</div></div>
+    <div class="tile"><div class="label"><span data-icon="triangle-alert" data-size="13"></span>Предупреждений</div><div class="n" id="tWarned" style="color:var(--caution)">0</div></div>
+    <div class="tile"><div class="label"><span data-icon="ban" data-size="13"></span>Заблокировано</div><div class="n" id="tBlocked" style="color:var(--danger)">0</div></div>
+  </div>
+
+  <div class="panel">
+    <h2><span data-icon="calendar" data-size="15"></span>Срабатывания за 14 дней</h2>
+    <div class="bars" id="bars"></div>
+    <div class="legend"><span><i style="background:var(--caution)"></i>предупреждения</span>
+      <span><i style="background:var(--danger)"></i>блокировки</span></div>
+  </div>
+
+  <div class="panel">
+    <h2><span data-icon="scroll-text" data-size="15"></span>События</h2>
+    <div class="tools">
+      <div class="search"><span data-icon="search" data-size="15"></span>
+        <input id="q" type="search" placeholder="Сайт, тема письма или причина"></div>
+      <select id="fKind"><option value="">Все виды</option><option value="site">Сайты</option>
+        <option value="email">Письма</option><option value="link">Ссылки</option></select>
+      <select id="fLevel"><option value="">Все уровни</option><option value="danger">Опасно</option>
+        <option value="caution">Осторожно</option><option value="notice">Внимание</option><option value="spam">Спам</option></select>
+      <button class="btn" id="csv"><span data-icon="download" data-size="15"></span>CSV</button>
+      <button class="btn quiet" id="clear"><span data-icon="trash-2" data-size="15"></span>Очистить</button>
+    </div>
+    <div class="scroll"><table>
+      <thead><tr><th>Время</th><th>Вид</th><th>Уровень</th><th>Что</th><th>Причина</th><th>Действие</th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table></div>
+    <div class="empty" id="empty" hidden><span data-icon="shield-check" data-size="28"></span>Пока пусто: журнал пополняется,
+      когда расширение о чём-то предупреждает.</div>
+    <p class="foot" id="foot"></p>
+  </div>
+</div>
+<script src="assets/icons.js"></script>
+<script src="journal.js"></script>
+</body>
+</html>

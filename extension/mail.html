@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Почта — Фишинг-щит</title>
+<link rel="stylesheet" href="assets/ui.css">
+<style>
+  .wrap { width: min(1040px, 100% - 32px); margin: 0 auto; padding: 32px 0 40px; }
+  .head { display: flex; align-items: center; gap: 10px; margin-bottom: 24px; }
+  .head .logo { color: var(--accent); }
+  h1 { margin: 0; font-size: 22px; font-weight: 600; letter-spacing: -.02em; }
+  .head .sub { margin-left: auto; display: flex; align-items: center; gap: 6px; color: var(--muted); font-size: 12.5px; }
+  .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 1px; background: var(--line);
+           border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
+  .tile { background: var(--surface); padding: 14px 16px; }
+  .tile .label { display: flex; align-items: center; gap: 6px; }
+  .tile .n { margin-top: 6px; font-size: 26px; font-weight: 600; letter-spacing: -.02em; font-variant-numeric: tabular-nums; line-height: 1.1; }
+  .tile small { display: block; color: var(--muted); font-size: 11.5px; margin-top: 4px; }
+  .panel { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px 18px; margin-top: 14px; box-shadow: var(--shadow); }
+  h2 { margin: 0 0 14px; font-size: 13px; font-weight: 600; color: var(--ink-2); display: flex; align-items: center; gap: 7px; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  @media (max-width: 760px) { .grid2 { grid-template-columns: 1fr; } }
+  .grid2 .panel { margin-top: 14px; }
+  .form { display: grid; gap: 10px; }
+  .form label.f { display: grid; gap: 4px; font-size: 12.5px; color: var(--muted); }
+  input[type=email], input[type=password], input[type=text], select { height: 34px; padding: 0 10px; border-radius: var(--radius-sm);
+           border: 1px solid var(--line-strong); background: var(--surface); width: 100%; }
+  input:focus-visible, select:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+  .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .note { font-size: 12px; color: var(--muted); line-height: 1.5; margin: 0; }
+  .note a { color: var(--accent); }
+  .state { display: flex; align-items: center; gap: 8px; font-size: 13px; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--line-strong); flex: none; }
+  .dot.on { background: var(--accent); } .dot.err { background: var(--danger); }
+  .msg { font-size: 12.5px; min-height: 18px; }
+  .msg.err { color: var(--danger); } .msg.ok { color: var(--accent); }
+  .modes { display: grid; gap: 6px; }
+  .modes label { display: flex; gap: 8px; align-items: flex-start; font-size: 13px; cursor: pointer; }
+  .modes small { display: block; color: var(--muted); font-size: 12px; }
+  .setline { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 13px; padding-top: 10px; margin-top: 10px; border-top: 1px solid var(--line); }
+  .setline small { display: block; color: var(--muted); font-size: 12px; }
+  .scroll { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th { text-align: left; font-size: 12px; font-weight: 500; color: var(--muted); padding: 8px 10px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+  td { padding: 9px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  tr:hover td { background: var(--bg); }
+  td.time { white-space: nowrap; color: var(--muted); font-variant-numeric: tabular-nums; }
+  td.from { word-break: break-all; min-width: 160px; }
+  .fold { white-space: nowrap; font-weight: 500; display: inline-flex; align-items: center; gap: 6px; }
+  .fold i { width: 7px; height: 7px; border-radius: 50%; display: inline-block; background: var(--line-strong); }
+  .f-people i { background: var(--accent); } .f-important i { background: var(--notice, var(--caution)); }
+  .f-newsletters i { background: var(--muted); } .f-phishing i { background: var(--danger); }
+  .empty { text-align: center; color: var(--muted); padding: 24px 0; font-size: 13px; }
+  .rules-add { display: grid; grid-template-columns: 1fr 160px auto; gap: 8px; margin-bottom: 10px; }
+  @media (max-width: 560px) { .rules-add { grid-template-columns: 1fr; } }
+  .foot { font-size: 12px; color: var(--muted); margin: 12px 0 0; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="head">
+    <span class="logo" data-icon="mail" data-size="22"></span>
+    <h1>Почтовый сторож</h1>
+    <span class="sub"><span data-icon="lock" data-size="13"></span>письма разбираются только на этом компьютере</span>
+  </div>
+
+  <div class="tiles">
+    <div class="tile"><div class="label"><span class="fold f-people"><i></i></span>Люди</div><div class="n" id="tPeople">0</div><small id="sPeople">в ящике</small></div>
+    <div class="tile"><div class="label"><span class="fold f-important"><i></i></span>Важное</div><div class="n" id="tImportant">0</div><small>коды, входы, платежи</small></div>
+    <div class="tile"><div class="label"><span class="fold f-newsletters"><i></i></span>Рассылки</div><div class="n" id="tNewsletters">0</div><small>реклама, подписки, соцсети</small></div>
+    <div class="tile"><div class="label"><span class="fold f-phishing"><i></i></span>Фишинг</div><div class="n" id="tPhishing" style="color:var(--danger)">0</div><small>не удаляется</small></div>
+    <div class="tile"><div class="label">Не уверен</div><div class="n" id="tUnsure">0</div><small>метка «Проверить»</small></div>
+  </div>
+
+  <div class="grid2">
+    <div class="panel">
+      <h2><span data-icon="lock" data-size="15"></span>Подключение Gmail</h2>
+      <div class="state" id="connState"><span class="dot" id="connDot"></span><span id="connText">…</span></div>
+      <div class="form" id="oauthBox" style="margin-top:12px">
+        <div class="row"><button class="btn primary" id="oauthBtn"><span data-icon="lock" data-size="15"></span>Войти через Google</button></div>
+        <p class="note" id="oauthNote">Откроется окно Google: выберите аккаунт и нажмите «Разрешить». Пароль не нужен,
+          доступ хранится в диспетчере учётных данных Windows и отзывается кнопкой «Отключить».</p>
+      </div>
+      <details id="pwBox" style="margin-top:10px">
+        <summary class="note" style="cursor:pointer">или войти с паролем приложения Google</summary>
+      <div class="form" id="connForm" style="margin-top:12px">
+        <label class="f">Адрес Gmail<input type="email" id="addr" placeholder="name@gmail.com" autocomplete="username"></label>
+        <label class="f">Пароль приложения (16 букв)<input type="password" id="pw" placeholder="xxxx xxxx xxxx xxxx" autocomplete="off"></label>
+        <p class="note">Обычный пароль не подойдёт. Нужна двухэтапная аутентификация и пароль приложения:
+          <a href="https://support.google.com/accounts/answer/185833?hl=ru" target="_blank" rel="noopener">инструкция Google</a>.
+          Пароль хранится в диспетчере учётных данных Windows, а не в файлах.</p>
+        <div class="row"><button class="btn" id="connect"><span data-icon="check" data-size="15"></span>Подключить</button></div>
+      </div>
+      </details>
+      <div class="row" id="connDone" hidden style="margin-top:12px">
+        <button class="btn" id="runNow"><span data-icon="refresh-cw" data-size="15"></span>Проверить сейчас</button>
+        <button class="btn quiet" id="disconnect"><span data-icon="x" data-size="15"></span>Отключить</button>
+      </div>
+      <div class="setline" id="bfBox" hidden>
+        <span>Разобрать всю почту<small id="bfNote">разовый проход по старым письмам: метки ставятся, письма остаются как были; уже размеченные пропускаются</small></span>
+        <span class="row">
+          <select id="bfScope" style="width:auto"><option value="inbox">«Входящие»</option><option value="all">вся почта</option></select>
+          <button class="btn" id="bfBtn"><span data-icon="layout-list" data-size="15"></span>Разобрать</button>
+        </span>
+      </div>
+      <div class="msg" id="connMsg"></div>
+    </div>
+
+    <div class="panel">
+      <h2><span data-icon="settings" data-size="15"></span>Режим</h2>
+      <div class="modes">
+        <label><input type="radio" name="mode" value="off"><span>Выключен<small>письма не разбираются</small></span></label>
+        <label><input type="radio" name="mode" value="labels"><span>Только метки<small>ставит метки «Люди», «Важное», «Рассылки», «Фишинг»; всё остаётся во «Входящих»</small></span></label>
+        <label><input type="radio" name="mode" value="move"><span>Метки и перенос<small>«Рассылки» и «Фишинг» убираются из «Входящих» (остаются во «Вся почта», не удаляются)</small></span></label>
+      </div>
+      <div class="setline">
+        <span>Очистка рассылок<small id="cleanNote">раз в сутки в Корзину: «Рассылки» старше 30 дней, только непрочитанные и без звёздочки</small></span>
+        <span class="sw"><input type="checkbox" id="cleanup"><span></span></span>
+      </div>
+      <p class="note" style="margin-top:10px">Проверка раз в 5 минут. «Фишинг» не трогается. Если вы сами переставите метку письму,
+        сторож создаст правило для отправителя.</p>
+    </div>
+  </div>
+
+  <div class="panel" id="revPanel" hidden>
+    <h2><span data-icon="circle-alert" data-size="15"></span>Требуют решения <span class="note" id="revCount" style="margin-left:6px"></span></h2>
+    <p class="note" style="margin-bottom:10px">Письма, в которых сторож не уверен (в Gmail у них метка «Проверить»). Выберите папку —
+      метка поставится сразу, а решение запомнится для дообучения. Темы показываются только здесь и никуда не сохраняются.</p>
+    <div class="tools row" style="margin-bottom:10px">
+      <label class="row note" style="gap:6px;cursor:pointer"><input type="checkbox" id="revAll">выбрать все</label>
+      <span class="note">выбранные →</span>
+      <button class="btn" data-bulk="people">Люди</button><button class="btn" data-bulk="important">Важное</button>
+      <button class="btn" data-bulk="newsletters">Рассылки</button><button class="btn" data-bulk="phishing">Фишинг</button>
+      <label class="row note" style="gap:6px;cursor:pointer;margin-left:auto"><input type="checkbox" id="revRemember" checked>так же для всех писем этого отправителя</label>
+    </div>
+    <div class="scroll"><table>
+      <thead><tr><th></th><th>Дата</th><th>Отправитель</th><th>Тема</th><th>Сторож думает</th><th>Куда</th></tr></thead>
+      <tbody id="revRows"></tbody>
+    </table></div>
+    <div class="empty" id="revEmpty" hidden>Писем «не уверен» нет.</div>
+    <div class="msg" id="revMsg"></div>
+  </div>
+
+  <div class="panel" id="fbPanel" hidden>
+    <h2><span data-icon="refresh-cw" data-size="15"></span>Дообучение на ваших решениях</h2>
+    <div class="state"><span id="fbText">…</span></div>
+    <div class="row" style="margin-top:10px">
+      <button class="btn" id="fbStart"><span data-icon="refresh-cw" data-size="15"></span>Дообучить</button>
+      <button class="btn" id="fbApply" hidden><span data-icon="check" data-size="15"></span>Поставить</button>
+      <button class="btn quiet" id="fbBack" hidden><span data-icon="rotate-ccw" data-size="15"></span>Вернуть прежнюю</button>
+    </div>
+    <p class="note" style="margin-top:8px">Решения — это ваши выборы в «Требуют решения» и ваши переносы писем между метками в Gmail.
+      Новая модель ставится, только если на прежних проверках она не хуже стоящей.</p>
+  </div>
+
+  <div class="panel">
+    <h2><span data-icon="layout-list" data-size="15"></span>Последние письма</h2>
+    <div class="scroll"><table>
+      <thead><tr><th>Время</th><th>Отправитель</th><th>Папка</th><th>Причина</th><th>Действие</th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table></div>
+    <div class="empty" id="empty" hidden>Пока пусто. После подключения здесь появятся решения сторожа (без текстов писем).</div>
+  </div>
+
+  <div class="panel">
+    <h2><span data-icon="list-checks" data-size="15"></span>Ваши правила</h2>
+    <div class="rules-add">
+      <input type="text" id="rMatch" placeholder="адрес (shop@example.ru) или домен (example.ru)">
+      <select id="rFolder">
+        <option value="people">→ Люди</option><option value="important">→ Важное</option>
+        <option value="newsletters">→ Рассылки</option><option value="phishing">→ Фишинг</option>
+        <option value="keep">не трогать</option>
+      </select>
+      <button class="btn" id="rAdd"><span data-icon="check" data-size="15"></span>Добавить</button>
+    </div>
+    <div class="scroll"><table>
+      <thead><tr><th>Отправитель или домен</th><th>Папка</th><th>Откуда</th><th>Когда</th><th></th></tr></thead>
+      <tbody id="rules"></tbody>
+    </table></div>
+    <div class="empty" id="rEmpty" hidden>Правил нет. Правила важнее нейросети.</div>
+    <p class="foot">Порядок решения: ваши правила → «Фишинг» → «Важное» (только от подтверждённого отправителя) → «Люди» → «Рассылки».
+      Не уверен — без метки.</p>
+  </div>
+</div>
+<script src="assets/icons.js"></script>
+<script src="mail.js"></script>
+</body>
+</html>
